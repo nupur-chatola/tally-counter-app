@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tally is a tiny, calming counter and note pad. Your count and note are saved right in your browser.">
+  <meta name="theme-color" content="#f0eadd">
+  <title>Tally — a tiny counter &amp; note pad</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Tally home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M7 7.5 6 21"/>
+            <path d="M11.6 7 10.8 20.5"/>
+            <path d="M16.2 7.5 15.4 21"/>
+            <path d="M20.8 7 20 20.5"/>
+            <path class="brand__slash" d="M4.5 18.5C11 16.2 18.5 12.8 24.5 9.2"/>
+          </svg>
+        </span>
+        <span class="brand__name">tally<span class="brand__dot">.</span></span>
+      </a>
+
+      <p class="topbar__tagline">A small place to count &amp; keep note.</p>
+
+      <time class="date-chip" id="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+          <path d="M8 3v4M16 3v4M3.5 10h17"/>
+        </svg>
+        <span class="date-chip__full" id="date-full"></span>
+        <span class="date-chip__short" id="date-short"></span>
+      </time>
+    </header>
+
+    <main class="card">
+      <section class="counter" aria-labelledby="counter-heading">
+        <svg class="counter__watermark" viewBox="0 0 300 180" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="15" stroke-linecap="round">
+            <path d="M52 34 42 150"/>
+            <path d="M106 30 100 148"/>
+            <path d="M160 34 153 152"/>
+            <path d="M216 28 212 146"/>
+            <path d="M14 126C88 102 176 72 252 40" stroke="#ffb59c" stroke-width="11"/>
+          </g>
+        </svg>
+
+        <div class="counter__top">
+          <h2 class="eyebrow" id="counter-heading">The count</h2>
+        </div>
+
+        <div class="counter__body">
+          <div class="counter__number-wrap" aria-hidden="true">
+            <span class="counter__number" id="count" data-size="2">0</span>
+            <span class="counter__sparks" id="sparks"></span>
+          </div>
+          <p class="counter__caption" id="count-caption" aria-hidden="true">Nothing counted yet.</p>
+          <p class="sr-only" id="count-announcer" role="status" aria-live="polite" aria-atomic="true">Count is 0.</p>
+        </div>
+
+        <div class="counter__actions">
+          <div class="counter__controls">
+            <button class="round-btn round-btn--minus" id="decrement" type="button" aria-label="Decrease count by 1" title="Decrease count (−)" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button class="round-btn round-btn--plus" id="increment" type="button" aria-label="Increase count by 1" title="Increase count (+)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <div class="counter__meta">
+            <button class="reset-btn" id="reset" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.6-5.9"/>
+                <path d="M4 4.5V9h4.5"/>
+              </svg>
+              <span>Reset count</span>
+            </button>
+            <p class="key-hint" aria-hidden="true">
+              <kbd>+</kbd><kbd>−</kbd>
+              <span>to count from anywhere</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes" aria-labelledby="note-title">
+        <div class="notes__head">
+          <div class="notes__topline">
+            <p class="eyebrow">The note</p>
+            <button class="copy-btn" id="copy" type="button">
+              <svg class="copy-btn__icon copy-btn__icon--copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/>
+                <path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>
+              </svg>
+              <svg class="copy-btn__icon copy-btn__icon--check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12.5 4.4 4.4L19 7.5"/>
+              </svg>
+              <span class="copy-btn__label" id="copy-label">Copy summary</span>
+            </button>
+          </div>
+          <h2 class="notes__title" id="note-title">What's worth<br>remembering?</h2>
+        </div>
+
+        <div class="notes__field">
+          <label class="sr-only" for="note">Your note</label>
+          <textarea class="note-input" id="note" name="note" maxlength="500" placeholder="A small win, a thought, something to come back to…" autocomplete="off" spellcheck="true"></textarea>
+        </div>
+
+        <div class="notes__foot">
+          <p class="save-status" id="save-status" data-state="saved">
+            <span class="save-status__dot" aria-hidden="true"></span>
+            <span id="save-text">Saved on this device</span>
+          </p>
+          <p class="char-count" aria-hidden="true"><span id="char-count">0</span> / 500</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="10.5" width="14" height="10" rx="2.5"/>
+          <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+        </svg>
+        Your count and note stay in this browser.
+      </p>
+      <p class="footer__aside" aria-hidden="true">Small wins count.</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">
+    <span class="toast__message" id="toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
+    <button class="toast__action" id="toast-action" type="button" hidden>Undo</button>
+  </div>
+
+  <noscript>
+    <p class="noscript">Tally needs JavaScript enabled to count and save your note.</p>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

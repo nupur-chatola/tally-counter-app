@@ -1,0 +1,10 @@
+# Local extraction/duplicate copy (kept on disk, not published)
+/tally/
+
+# Freebuff workspace metadata
+.freebuff/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+Desktop.ini
