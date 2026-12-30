@@ -29,6 +29,14 @@
     toast: $("toast"),
     toastMessage: $("toast-message"),
     toastAction: $("toast-action"),
+    page: document.querySelector(".page"),
+    virusLayer: $("virus-layer"),
+    virusAlert: document.querySelector(".virus-alert"),
+    virusPopups: $("virus-popups"),
+    virusCount: $("virus-count"),
+    virusThreat: $("virus-threat"),
+    virusTicker: document.querySelector(".virus-ticker"),
+    virusClean: $("virus-clean"),
   };
 
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -494,6 +502,389 @@
   }
 
   /* ------------------------------------------------------------------------
+     Fake virus prank layer
+     ------------------------------------------------------------------------ */
+
+  const VIRUS_START_DELAY = 650;
+  const VIRUS_THREATS = ["CATASTROPHIC", "UNHINGED", "VERY RED", "DRAMATIC", "CERTIFIED YIKES"];
+  const VIRUS_COUNTS = [13, 27, 42, 99, 404, 68, 13, 101];
+  const VIRUS_POPUPS = [
+    {
+      tone: "danger",
+      title: "Virus Alert",
+      icon: "!",
+      headline: "13 new viruses detected!",
+      text: "Tally.exe is counting suspiciously. We ran a scan and found popups.",
+      primary: "Clean now",
+      primaryAction: "clean",
+      secondary: "Ignore (risky)",
+    },
+    {
+      tone: "spam",
+      title: "TotallyLegit AntiVirus",
+      icon: "★",
+      headline: "You won 1,000,000 points!",
+      text: "Claim your prize now: one (1) additional popup, absolutely free.",
+      primary: "Claim prize",
+      primaryAction: "more",
+      secondary: "No thanks",
+    },
+    {
+      tone: "warning",
+      title: "System Warning",
+      icon: "!",
+      headline: "Your tally is at risk!",
+      text: "Mostly from us. We are the risk. Please continue panicking.",
+      primary: "Fix it",
+      primaryAction: "clean",
+      secondary: "Ignore (risky)",
+    },
+    {
+      tone: "danger",
+      title: "Tally.exe",
+      icon: "☠",
+      headline: "Tally.exe is not responding",
+      text: "It counted to three, giggled, and hid behind a popup.",
+      primary: "Rescue tally",
+      primaryAction: "clean",
+      secondary: "Let it cook",
+    },
+    {
+      tone: "spam",
+      title: "Popup Defender 2000",
+      icon: "✓",
+      headline: "Your popups have viruses",
+      text: "We scanned your popups and found 47 more popups inside them.",
+      primary: "Scan again",
+      primaryAction: "more",
+      secondary: "Absolutely not",
+    },
+    {
+      tone: "warning",
+      title: "URGENT.exe",
+      icon: "!",
+      headline: "Download more RAM?",
+      text: "Your device has 0 problems, but these windows need somewhere to live.",
+      primary: "Download",
+      primaryAction: "more",
+      secondary: "No more RAM",
+    },
+    {
+      tone: "pink",
+      title: "FREE SCAN!!!",
+      icon: "♥",
+      headline: "Congratulations, you're infected!",
+      text: "With charm, chaos, and one suspiciously sticky popup. No real malware.",
+      primary: "Make it stop",
+      primaryAction: "clean",
+      secondary: "One more",
+    },
+    {
+      tone: "danger",
+      title: "Critical Update",
+      icon: "!",
+      headline: "Virus definitions outdated",
+      text: "The virus is now 100% more dramatic. Progress: extremely red.",
+      primary: "Update vibes",
+      primaryAction: "more",
+      secondary: "Ignore (risky)",
+    },
+    {
+      tone: "spam",
+      title: "Hot Singles In Your Tabs",
+      icon: "♥",
+      headline: "Your other tabs miss you",
+      text: "They asked us to send 14 popups. We said we're already on it.",
+      primary: "Close tabs",
+      primaryAction: "more",
+      secondary: "Keep chaos",
+    },
+    {
+      tone: "warning",
+      title: "Disk Cleanup",
+      icon: "!",
+      headline: "Your popups are 99% full",
+      text: "Click a button. Any button. Some of them even make more popups.",
+      primary: "Clean now",
+      primaryAction: "clean",
+      secondary: "Ignore (risky)",
+    },
+  ];
+
+  let virusActive = false;
+  let virusSpawned = 0;
+  let virusCountIndex = 0;
+  let virusThreatIndex = 0;
+  let virusSlotQueue = [];
+  let virusSpawnTimers = [];
+  let virusCloseTimer = null;
+  let virusTrickleTimer = null;
+  let virusMeterTimer = null;
+
+  function virusIsMobile() {
+    return window.innerWidth < 640;
+  }
+
+  function shuffleVirusSlots(list) {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+
+  function buildVirusSlots() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const banner = els.virusAlert.getBoundingClientRect();
+    const tickerHeight = els.virusTicker ? els.virusTicker.getBoundingClientRect().height : 0;
+    const popupWidth = Math.min(292, vw - 24);
+    const popupHeight = 164;
+    const gutter = 8;
+    const minX = popupWidth / 2 + gutter;
+    const maxX = Math.max(minX, vw - popupWidth / 2 - gutter);
+    const minY = Math.max(banner.bottom + popupHeight / 2 + 10, popupHeight / 2 + gutter);
+    const maxY = Math.max(minY, vh - tickerHeight - popupHeight / 2 - 10);
+    const cols = vw >= 1000 ? 3 : vw >= 640 ? 2 : 1;
+    const rows = 3;
+    const slots = [];
+
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const cellW = (maxX - minX) / cols;
+        const cellH = (maxY - minY) / rows;
+        let x = minX + cellW * (col + 0.5);
+        let y = minY + cellH * (row + 0.5);
+
+        if (cols === 1) {
+          x = vw / 2 + (Math.random() - 0.5) * Math.min(22, vw * 0.06);
+          y += (Math.random() - 0.5) * cellH * 0.34;
+        } else {
+          x += (Math.random() - 0.5) * cellW * 0.36;
+          y += (Math.random() - 0.5) * cellH * 0.32;
+        }
+
+        slots.push({
+          x: Math.min(maxX, Math.max(minX, x)),
+          y: Math.min(maxY, Math.max(minY, y)),
+        });
+      }
+    }
+
+    return slots;
+  }
+
+  function nextVirusSlot() {
+    if (!virusSlotQueue.length) {
+      virusSlotQueue = shuffleVirusSlots(buildVirusSlots());
+    }
+    return virusSlotQueue.pop();
+  }
+
+  function virusLater(callback, delay) {
+    if (!virusActive) return null;
+
+    const timer = window.setTimeout(() => {
+      virusSpawnTimers = virusSpawnTimers.filter((entry) => entry !== timer);
+      if (virusActive) callback();
+    }, delay);
+
+    virusSpawnTimers.push(timer);
+    return timer;
+  }
+
+  function fitPopupInView(popup) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const banner = els.virusAlert.getBoundingClientRect();
+    const tickerHeight = els.virusTicker ? els.virusTicker.getBoundingClientRect().height : 0;
+    const width = popup.offsetWidth || Math.min(292, vw - 24);
+    const height = popup.offsetHeight || 164;
+    const minX = width / 2 + 8;
+    const maxX = Math.max(minX, vw - width / 2 - 8);
+    const minY = Math.max(banner.bottom + height / 2 + 10, height / 2 + 8);
+    const maxY = Math.max(minY, vh - tickerHeight - height / 2 - 10);
+    const currentX = parseFloat(popup.style.getPropertyValue("--cx")) || vw / 2;
+    const currentY = parseFloat(popup.style.getPropertyValue("--cy")) || vh / 2;
+    const x = Math.min(maxX, Math.max(minX, currentX));
+    const y = Math.min(maxY, Math.max(minY, currentY));
+
+    popup.style.setProperty("--cx", `${x}px`);
+    popup.style.setProperty("--cy", `${y}px`);
+  }
+
+  function spawnVirusPopup() {
+    if (!virusActive) return;
+
+    const popups = els.virusPopups;
+    const cap = virusIsMobile() ? 7 : 14;
+
+    while (popups.children.length >= cap) {
+      popups.firstElementChild.remove();
+    }
+
+    const spec = VIRUS_POPUPS[virusSpawned % VIRUS_POPUPS.length];
+    virusSpawned += 1;
+
+    const popup = document.createElement("div");
+    popup.className = `virus-popup virus-popup--${spec.tone}`;
+    popup.style.setProperty("--order", String(popups.children.length));
+
+    const slot = nextVirusSlot();
+    popup.style.setProperty("--cx", `${slot.x}px`);
+    popup.style.setProperty("--cy", `${slot.y}px`);
+
+    const spread = virusIsMobile() ? 2.5 : 4;
+    const rotation = motionQuery.matches ? 0 : Math.random() * spread * 2 - spread;
+    popup.style.setProperty("--rot", `${rotation.toFixed(2)}deg`);
+
+    popup.innerHTML = `
+      <div class="virus-popup__bar">
+        <span class="virus-popup__title">${spec.title}</span>
+        <span class="virus-popup__close" data-virus-action="close" title="Close (bad idea)">×</span>
+      </div>
+      <div class="virus-popup__body">
+        <span class="virus-popup__icon" aria-hidden="true">${spec.icon}</span>
+        <div class="virus-popup__copy">
+          <p class="virus-popup__headline">${spec.headline}</p>
+          <p class="virus-popup__text">${spec.text}</p>
+        </div>
+      </div>
+      <div class="virus-popup__actions">
+        <span class="virus-popup__btn" data-virus-action="ignore">${spec.secondary}</span>
+        <span class="virus-popup__btn virus-popup__btn--primary" data-virus-action="${spec.primaryAction}">${spec.primary}</span>
+      </div>
+    `;
+
+    popups.appendChild(popup);
+    fitPopupInView(popup);
+  }
+
+  function shakeVirusPopup(popup) {
+    if (!popup || motionQuery.matches) return;
+
+    popup.classList.remove("is-shaking");
+    void popup.offsetWidth;
+    popup.classList.add("is-shaking");
+    window.setTimeout(() => popup.classList.remove("is-shaking"), 420);
+  }
+
+  function bumpVirusNumbers() {
+    virusCountIndex = (virusCountIndex + 1) % VIRUS_COUNTS.length;
+    virusThreatIndex = (virusThreatIndex + 1) % VIRUS_THREATS.length;
+    els.virusCount.textContent = String(VIRUS_COUNTS[virusCountIndex]);
+    els.virusThreat.textContent = VIRUS_THREATS[virusThreatIndex];
+  }
+
+  function handleVirusPopupAction(event) {
+    if (!virusActive) return;
+
+    const trigger = event.target.closest("[data-virus-action]");
+    if (!trigger) return;
+
+    const action = trigger.dataset.virusAction;
+    const popup = trigger.closest(".virus-popup");
+    if (!popup) return;
+
+    if (action === "clean") {
+      cleanupVirusPrank();
+      return;
+    }
+
+    bumpVirusNumbers();
+    shakeVirusPopup(popup);
+
+    if (action === "close") popup.remove();
+
+    const extras = action === "more" ? 1 : 2;
+    for (let i = 0; i < extras; i += 1) {
+      virusLater(spawnVirusPopup, 70 + i * 150);
+    }
+  }
+
+  function clearVirusTimers() {
+    virusSpawnTimers.forEach((timer) => window.clearTimeout(timer));
+    virusSpawnTimers = [];
+
+    if (virusTrickleTimer !== null) {
+      window.clearInterval(virusTrickleTimer);
+      virusTrickleTimer = null;
+    }
+
+    if (virusMeterTimer !== null) {
+      window.clearInterval(virusMeterTimer);
+      virusMeterTimer = null;
+    }
+  }
+
+  function cleanupVirusPrank() {
+    if (!virusActive || els.virusLayer.classList.contains("is-cleaning")) return;
+
+    virusActive = false;
+    clearVirusTimers();
+    els.virusLayer.classList.add("is-cleaning");
+
+    if (virusCloseTimer !== null) window.clearTimeout(virusCloseTimer);
+    virusCloseTimer = window.setTimeout(() => {
+      virusCloseTimer = null;
+
+      els.virusLayer.hidden = true;
+      els.virusLayer.classList.remove("is-visible", "is-cleaning");
+      els.virusPopups.replaceChildren();
+      virusSlotQueue = [];
+      document.documentElement.classList.remove("has-virus");
+      if (els.page) els.page.inert = false;
+      if (els.toast) els.toast.inert = false;
+
+      els.increment.focus({ preventScroll: true });
+      showToast("Popups neutralized. Your tally is safe — that was a prank.", {
+        duration: 4200,
+      });
+    }, motionQuery.matches ? 40 : 680);
+  }
+
+  function startVirusPrank() {
+    if (virusActive) return;
+
+    virusActive = true;
+    virusSpawned = 0;
+    virusCountIndex = 0;
+    virusThreatIndex = 0;
+    virusSlotQueue = [];
+    els.virusCount.textContent = String(VIRUS_COUNTS[0]);
+    els.virusThreat.textContent = VIRUS_THREATS[0];
+    els.virusPopups.replaceChildren();
+    els.virusLayer.classList.remove("is-cleaning");
+    els.virusLayer.hidden = false;
+    document.documentElement.classList.add("has-virus");
+    if (els.page) els.page.inert = true;
+    if (els.toast) els.toast.inert = true;
+
+    void els.virusLayer.offsetWidth;
+    els.virusLayer.classList.add("is-visible");
+    els.virusClean.focus({ preventScroll: true });
+
+    const mobile = virusIsMobile();
+    const baseCount = mobile ? 5 : 9;
+    const step = mobile ? 430 : 370;
+
+    for (let i = 0; i < baseCount; i += 1) {
+      virusLater(spawnVirusPopup, 320 + i * step + Math.random() * 140);
+    }
+
+    const waveEnd = 320 + baseCount * step + 900;
+    virusLater(() => {
+      virusTrickleTimer = window.setInterval(() => {
+        if (!virusActive) return;
+        const cap = virusIsMobile() ? 7 : 14;
+        if (els.virusPopups.children.length < cap) spawnVirusPopup();
+      }, 2400);
+    }, waveEnd);
+
+    virusMeterTimer = window.setInterval(bumpVirusNumbers, 1550);
+  }
+
+  /* ------------------------------------------------------------------------
      Events + start
      ------------------------------------------------------------------------ */
 
@@ -505,6 +896,14 @@
   }
 
   document.addEventListener("keydown", (event) => {
+    if (virusActive) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        cleanupVirusPrank();
+      }
+      return;
+    }
+
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 
     if (isTypingTarget(event.target)) {
@@ -535,12 +934,19 @@
   els.reset.addEventListener("click", handleReset);
   els.copy.addEventListener("click", handleCopy);
   els.note.addEventListener("input", handleNoteInput);
+  els.virusClean.addEventListener("click", cleanupVirusPrank);
+  els.virusPopups.addEventListener("click", handleVirusPopupAction);
 
   els.toastAction.addEventListener("click", () => {
     const action = toastActionHandler;
     if (!action) return;
     toastActionHandler = null;
     action();
+  });
+
+  window.addEventListener("resize", () => {
+    if (!virusActive) return;
+    Array.from(els.virusPopups.children).forEach((popup) => fitPopupInView(popup));
   });
 
   window.addEventListener("pagehide", flushPendingSave);
@@ -563,4 +969,6 @@
   } else {
     setSaveStatus("error", "Not saved — this browser blocks storage");
   }
+
+  window.setTimeout(startVirusPrank, VIRUS_START_DELAY);
 })();

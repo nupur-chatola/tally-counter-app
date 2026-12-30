@@ -142,6 +142,41 @@
     <p class="noscript">Tally needs JavaScript enabled to count and save your note.</p>
   </noscript>
 
+  <div class="virus-layer" id="virus-layer" hidden>
+    <div class="virus-alert" role="alertdialog" aria-modal="true" aria-labelledby="virus-title" aria-describedby="virus-desc">
+      <span class="virus-alert__icon" aria-hidden="true">!</span>
+      <div class="virus-alert__copy">
+        <p class="virus-alert__eyebrow">
+          Tally Security Center
+          <span class="virus-alert__live">Live threat</span>
+        </p>
+        <h2 class="virus-alert__title" id="virus-title"><span id="virus-count">13</span> viruses detected on this device</h2>
+        <p class="virus-alert__desc" id="virus-desc">Tally.exe has been overrun by suspicious popups. This is a pretend alert — press Escape or run cleanup to make it go away.</p>
+      </div>
+      <div class="virus-alert__side">
+        <div class="virus-alert__meter" aria-hidden="true">
+          <span class="virus-alert__meter-label">Threat level</span>
+          <span class="virus-alert__meter-value" id="virus-threat">CATASTROPHIC</span>
+          <span class="virus-alert__bar"><span></span></span>
+        </div>
+        <div class="virus-alert__actions">
+          <button class="virus-alert__clean" id="virus-clean" type="button">Run cleanup</button>
+          <span class="virus-alert__hint">or press Esc</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="virus-popups" id="virus-popups" aria-hidden="true"></div>
+
+    <div class="virus-ticker" aria-hidden="true">
+      <span>⚠ SYSTEM COMPROMISED</span>
+      <span>Tally.exe is counting suspiciously</span>
+      <span>⚠ 0 real viruses</span>
+      <span>Threat level: extremely dramatic</span>
+      <span>⚠ Do not feed the popups</span>
+    </div>
+  </div>
+
   <script src="app.js" defer></script>
 </body>
 </html>

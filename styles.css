@@ -1002,8 +1002,717 @@ kbd {
 }
 
 /* --------------------------------------------------------------------------
+   Fake virus prank layer
+   -------------------------------------------------------------------------- */
+
+html.has-virus {
+  overflow: hidden;
+}
+
+.virus-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 0;
+  overflow: hidden;
+  color: #fff4ee;
+  background:
+    radial-gradient(70% 55% at 50% 48%, rgba(255, 58, 50, 0.16), transparent 72%),
+    rgba(8, 3, 4, 0.86);
+  -webkit-backdrop-filter: blur(3px) saturate(0.9);
+  backdrop-filter: blur(3px) saturate(0.9);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  isolation: isolate;
+}
+
+.virus-layer[hidden] {
+  display: none;
+}
+
+.virus-layer.is-visible {
+  opacity: 1;
+}
+
+.virus-layer::before,
+.virus-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.virus-layer::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 226, 220, 0.05) 0 1px,
+    transparent 1px 4px
+  );
+  animation: virus-scan 12s linear infinite;
+}
+
+.virus-layer::after {
+  box-shadow: inset 0 0 180px 36px rgba(255, 26, 32, 0.32);
+  animation: virus-vignette 2.6s steps(2, end) infinite;
+}
+
+.virus-alert {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 16px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 15px 16px 15px 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 98, 87, 0.58);
+  border-radius: 18px;
+  background:
+    radial-gradient(70% 180% at 0% 50%, rgba(255, 64, 54, 0.22), transparent 62%),
+    linear-gradient(108deg, #33090d 0%, #1c0608 55%, #2a080b 100%);
+  box-shadow:
+    0 0 0 1px rgba(20, 2, 4, 0.8),
+    0 22px 60px -18px rgba(255, 42, 42, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.virus-alert::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, #ff7468 0 10px, transparent 10px 20px);
+  opacity: 0.85;
+}
+
+.virus-alert__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #ff7a68 0%, #c51c25 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 206, 198, 0.45),
+    0 0 28px rgba(255, 66, 56, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #2a0608;
+  font: 800 28px/1 var(--font-body);
+  animation: virus-icon-pulse 1.3s ease-in-out infinite;
+}
+
+.virus-alert__eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ff9b91;
+}
+
+.virus-alert__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 111, 99, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 75, 62, 0.14);
+  color: #ffc0b8;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.virus-alert__live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff6257;
+  box-shadow: 0 0 8px #ff6257;
+  animation: virus-blink 0.9s steps(2, end) infinite;
+}
+
+.virus-alert__title {
+  margin: 5px 0 4px;
+  font-size: clamp(1.05rem, 1.65vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #fff5ef;
+}
+
+.virus-alert__title span {
+  color: #ff8e7d;
+}
+
+.virus-alert__desc {
+  max-width: 64ch;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.45;
+  color: #e1bdb7;
+}
+
+.virus-alert__side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.virus-alert__meter {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 112px;
+}
+
+.virus-alert__meter-label {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #d5968e;
+}
+
+.virus-alert__meter-value {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: #ffc15c;
+  white-space: nowrap;
+}
+
+.virus-alert__bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 230, 220, 0.12);
+}
+
+.virus-alert__bar span {
+  display: block;
+  width: 88%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffb347, #ff574c);
+  animation: virus-meter 1.4s ease-in-out infinite alternate;
+}
+
+.virus-alert__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.virus-alert__clean {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ff9d7d 0%, #ff6f55 100%);
+  color: #2b110b;
+  box-shadow:
+    0 5px 0 #ad3a26,
+    0 14px 24px -12px rgba(255, 80, 60, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease-out),
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+}
+
+.virus-alert__clean:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 0 #ad3a26,
+    0 18px 28px -12px rgba(255, 80, 60, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.virus-alert__clean:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #ad3a26,
+    0 8px 16px -12px rgba(255, 80, 60, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.virus-alert__clean:focus-visible {
+  outline: 3px solid #ffe0d6;
+  outline-offset: 4px;
+}
+
+.virus-alert__hint {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #d59a93;
+  white-space: nowrap;
+}
+
+.virus-popups {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.virus-popup {
+  position: absolute;
+  top: var(--cy, 50%);
+  left: var(--cx, 50%);
+  width: min(292px, calc(100vw - 24px));
+  border: 2px solid #141116;
+  border-radius: 7px;
+  background: #d9d5ca;
+  color: #1a1612;
+  box-shadow:
+    0 0 0 1px #f8f2e4,
+    6px 8px 0 rgba(0, 0, 0, 0.32),
+    0 22px 42px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: virus-pop-in 0.44s var(--ease-spring) both;
+  will-change: transform;
+}
+
+.virus-popup.is-shaking {
+  animation: virus-shake 0.36s linear;
+}
+
+.virus-popup__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 5px 5px 9px;
+  background: linear-gradient(90deg, #8f0c17 0%, #e2413b 100%);
+  color: #fffaf1;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.virus-popup__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.virus-popup__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.18);
+  color: #fff;
+  font: 700 14px/1 var(--font-body);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.virus-popup__close:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.virus-popup__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 9px;
+  background: linear-gradient(180deg, #e2ded3 0%, #d5d1c5 100%);
+}
+
+.virus-popup__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #f25c4d 0%, #a50f19 100%);
+  color: #fff8ea;
+  font: 800 21px/1 var(--font-body);
+  box-shadow:
+    0 2px 0 #640910,
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.virus-popup__copy {
+  min-width: 0;
+}
+
+.virus-popup__headline {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #931019;
+}
+
+.virus-popup__text {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: #3d3832;
+}
+
+.virus-popup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 2px 11px 11px;
+  background: #d5d1c5;
+}
+
+.virus-popup__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 1px solid #201b17;
+  border-radius: 3px;
+  background: #f0ece1;
+  color: #1b1612;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #a8a194,
+    1px 1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.virus-popup__btn:hover {
+  background: #fffaf0;
+}
+
+.virus-popup__btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 1px 1px 0 #a8a194;
+}
+
+.virus-popup__btn--primary {
+  background: #fff2d9;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #b8a078,
+    0 0 0 1px #201b17,
+    1px 1px 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.virus-popup__btn--primary:hover {
+  background: #fff9ec;
+}
+
+.virus-popup--spam .virus-popup__bar {
+  background: linear-gradient(90deg, #104785 0%, #2d84e3 100%);
+}
+
+.virus-popup--spam .virus-popup__icon {
+  background: linear-gradient(145deg, #ffd45c 0%, #dc9307 100%);
+  color: #4c2b00;
+  box-shadow:
+    0 2px 0 #8f5d00,
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.virus-popup--spam .virus-popup__headline {
+  color: #124f97;
+}
+
+.virus-popup--warning .virus-popup__bar {
+  background: linear-gradient(90deg, #7b3e00 0%, #db7907 100%);
+}
+
+.virus-popup--warning .virus-popup__icon {
+  background: linear-gradient(145deg, #ffc04d 0%, #e58a08 100%);
+  color: #4f2d00;
+  box-shadow:
+    0 2px 0 #925500,
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.virus-popup--warning .virus-popup__headline {
+  color: #8a4600;
+}
+
+.virus-popup--pink .virus-popup__bar {
+  background: linear-gradient(90deg, #8c0b58 0%, #e2409a 100%);
+}
+
+.virus-popup--pink .virus-popup__icon {
+  background: linear-gradient(145deg, #ffb3dc 0%, #ea3f95 100%);
+  color: #4b092d;
+  box-shadow:
+    0 2px 0 #950b58,
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.virus-popup--pink .virus-popup__headline {
+  color: #9c0c61;
+}
+
+.virus-ticker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  overflow: hidden;
+  padding: 9px 16px;
+  border-top: 1px solid rgba(255, 93, 82, 0.38);
+  background: linear-gradient(180deg, #1c0608 0%, #100304 100%);
+  color: #ff9d93;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.virus-layer.is-cleaning {
+  pointer-events: none;
+}
+
+.virus-layer.is-cleaning .virus-alert {
+  animation: virus-alert-out 0.34s ease-in both;
+}
+
+.virus-layer.is-cleaning .virus-ticker {
+  animation: virus-alert-out 0.3s ease-in both;
+}
+
+.virus-layer.is-cleaning .virus-popup {
+  animation: virus-pop-out 0.42s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  animation-delay: calc(var(--order, 0) * 18ms);
+}
+
+@media (max-width: 760px) {
+  .virus-layer {
+    padding: 12px 12px 0;
+  }
+
+  .virus-alert {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 11px;
+    padding: 14px 14px 13px;
+    border-radius: 16px;
+  }
+
+  .virus-alert__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 23px;
+  }
+
+  .virus-alert__title {
+    font-size: 1.15rem;
+  }
+
+  .virus-alert__desc {
+    font-size: 12px;
+  }
+
+  .virus-alert__side {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+  }
+
+  .virus-alert__meter {
+    flex: 1;
+    width: auto;
+    min-width: 104px;
+  }
+
+  .virus-alert__actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .virus-alert__clean {
+    min-height: 40px;
+    padding: 9px 15px;
+  }
+
+  .virus-ticker {
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 8px 14px;
+    font-size: 9.5px;
+  }
+
+  .virus-ticker span:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .virus-alert__hint {
+    display: none;
+  }
+
+  .virus-alert__actions {
+    margin-left: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Motion
    -------------------------------------------------------------------------- */
+
+@keyframes virus-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -42%) rotate(var(--rot, 0deg)) scale(0.58);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(-50%, -52%) rotate(var(--rot, 0deg)) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1);
+  }
+}
+
+@keyframes virus-pop-out {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 70vh) rotate(calc(var(--rot, 0deg) + 160deg)) scale(0.55);
+  }
+}
+
+@keyframes virus-shake {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  }
+  15% {
+    transform: translate(calc(-50% - 6px), -50%) rotate(calc(var(--rot, 0deg) - 2deg));
+  }
+  30% {
+    transform: translate(calc(-50% + 6px), calc(-50% - 2px)) rotate(calc(var(--rot, 0deg) + 2deg));
+  }
+  45% {
+    transform: translate(calc(-50% - 5px), -50%) rotate(calc(var(--rot, 0deg) - 1.5deg));
+  }
+  60% {
+    transform: translate(calc(-50% + 4px), -50%) rotate(calc(var(--rot, 0deg) + 1.2deg));
+  }
+  80% {
+    transform: translate(calc(-50% - 2px), -50%) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes virus-alert-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+    filter: blur(4px);
+  }
+}
+
+@keyframes virus-scan {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes virus-vignette {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes virus-icon-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.07) rotate(-2deg);
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes virus-meter {
+  from {
+    width: 72%;
+  }
+  to {
+    width: 97%;
+  }
+}
+
+@keyframes virus-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
 
 @keyframes number-bump {
   0% {
